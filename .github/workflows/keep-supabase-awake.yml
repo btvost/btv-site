@@ -1,0 +1,17 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          curl -s -o /dev/null -w "%{http_code}\n" \
+            -H "apikey: sb_publishable_oMkm_pQ76xmfel1VQZ-AhA_QfdgmAVX" \
+            -H "Authorization: Bearer sb_publishable_oMkm_pQ76xmfel1VQZ-AhA_QfdgmAVX" \
+            "https://jabmdhvyhtgtcypixygg.supabase.co/rest/v1/void_users?select=id&limit=1"
