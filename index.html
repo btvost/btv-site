@@ -645,12 +645,12 @@
   <canvas id="burst-canvas"></canvas>
   <canvas id="impact-canvas"></canvas>
 
-  <!-- نافذة التسجيل الأولى -->
+  <!-- نافذة التسجيل الأولى للمستخدم -->
   <div class="modal-overlay" id="registration-modal" style="display: none;">
     <div class="modal-card">
       <h2>ENTER THE VOID</h2>
       <p>Initialize your soul signature to bind with the archives.</p>
-      
+
       <div class="modal-input-group">
         <label>CODENAME / ALIAS</label>
         <input type="text" id="reg-alias" placeholder="Enter your alias...">
@@ -679,13 +679,13 @@
       <div class="rankup-sub">⚡ RANK UP ACHIEVED ⚡</div>
       <div class="rankup-main-name" id="cinematic-rank-name">EYE OF ARTHOS</div>
     </div>
-    
+
     <div class="rank-card-3d" id="rankCard">
       <div class="card-sigil" id="cinematic-sigil-slot"></div>
-      
+
       <div class="card-username" id="cinematic-username">MR.B</div>
       <div class="card-rank-title" id="cinematic-rank-title">EYE OF ARTHOS</div>
-      
+
       <div class="souls-footer-system">
         <div class="souls-side-text left">BEYOND THE VOID</div>
         <div class="souls-side-text right">ISSUED BY THE CREATOR<br>SALEM AL-MANSOORI</div>
@@ -777,22 +777,22 @@
       <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;">
         <span class="new-dot" style="margin-left: 0;"></span>
         <span style="color: #ff0033; font-family: sans-serif; font-weight: bold; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;">
-          LATEST OST RELEASE • PART 9: PRIMORDIA
+          LATEST OST RELEASE • A HERO IN CHAINS, A CHOSEN IN GLASS
         </span>
       </div>
-      <iframe src="https://audiomack.com/embed/xmrboymanx/song/primordia" scrolling="no" width="100%" height="252" frameborder="0" title="PRIMORDIA" style="border-radius: 8px; border: 1px solid #28283d;"></iframe>
+      <iframe src="https://audiomack.com/embed/xmrboymanx/song/6b279eab69336" scrolling="no" width="100%" height="252" frameborder="0" title="A Hero in Chains, A Chosen in Glass" style="border-radius: 8px; border: 1px solid #28283d;"></iframe>
     </div>
 
     <h2 style="color: #ff0033; font-family: sans-serif; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px;">
       OFFICIAL SOUNDTRACK (OST)
     </h2>
     <p style="color: #888; font-size: 14px; margin-bottom: 20px;">Complete Original Series Playlist</p>
-    <iframe 
-      src="https://audiomack.com/embed/playlist/xmrboymanx/beyond-the-void-ost?background=1" 
-      scrolling="no" 
-      width="100%" 
-      height="450" 
-      frameborder="0" 
+    <iframe
+      src="https://audiomack.com/embed/playlist/xmrboymanx/beyond-the-void-ost?background=1"
+      scrolling="no"
+      width="100%"
+      height="450"
+      frameborder="0"
       title="Beyond The Void OST"
       style="border-radius: 12px; box-shadow: 0 0 20px rgba(255, 0, 51, 0.2); border: 1px solid rgba(255, 0, 51, 0.3);">
     </iframe>
@@ -827,6 +827,12 @@
     };
 
     var currentTier = 1;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
 
     function getStorage(key, def) {
       try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; }
@@ -866,7 +872,7 @@
       var isVeteran = (passcodeInput === VETERAN_SECRET_CODE || aliasInput === VETERAN_SECRET_CODE);
 
       var finalAlias = aliasInput;
-      if (isCreator) { finalAlias = "MR.B"; } 
+      if (isCreator) { finalAlias = "MR.B"; }
       else if (isVeteran && (aliasInput === VETERAN_SECRET_CODE || !aliasInput)) { finalAlias = "Void Veteran"; }
 
       if (!finalAlias) { alert("Please enter a codename / alias."); return; }
@@ -916,13 +922,12 @@
       document.getElementById('strip-sigil-slot').innerHTML = tData.svg;
     }
 
-    // تشغيل العرض السينمائي للترفيه (Rank-Up Animation)
     function triggerRankUpCinematic(rankName, sigilSvgHtml, userName) {
       var overlay = document.getElementById('rankupOverlay');
       var titleBox = document.getElementById('rankTitleBox');
       var card = document.getElementById('rankCard');
       var actionBtns = document.getElementById('actionButtons');
-      
+
       document.getElementById('cinematic-rank-name').innerText = rankName;
       document.getElementById('cinematic-rank-title').innerText = rankName;
       document.getElementById('cinematic-username').innerText = userName;
@@ -962,7 +967,7 @@
         var oldTier = calculateTier(user);
         user.xp = (user.xp || 0) + (xpPoints || 5);
         var newTier = calculateTier(user);
-        
+
         setStorage('btv_user', user);
         renderUserStrip(user);
         updateCloudUserXP(user);
@@ -990,7 +995,8 @@
       if (!user) { alert("Please synchronize identity first."); return; }
 
       try {
-        var { data: existing } = await _supabase.from('void_likes').select('*').eq('item_id', itemId).eq('alias', user.alias).single();
+        var { data: existingRows } = await _supabase.from('void_likes').select('*').eq('item_id', itemId).eq('alias', user.alias).limit(1);
+        var existing = existingRows && existingRows.length > 0;
         if (existing) {
           await _supabase.from('void_likes').delete().eq('item_id', itemId).eq('alias', user.alias);
         } else {
@@ -1059,10 +1065,10 @@
             commentsBox.innerHTML = comments.map(c => `
               <div class="comment-bubble">
                 <div class="comment-header">
-                  <span style="color: #ff0033; font-weight: bold;">${c.alias} <span style="color: #666; font-size: 0.65rem;">(${c.rank_name || 'VOID VESSEL'})</span></span>
+                  <span style="color: #ff0033; font-weight: bold;">${escapeHtml(c.alias)} <span style="color: #666; font-size: 0.65rem;">(${escapeHtml(c.rank_name || 'VOID VESSEL')})</span></span>
                   <span>${new Date(c.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                 </div>
-                <div>${c.comment_text}</div>
+                <div>${escapeHtml(c.comment_text)}</div>
               </div>
             `).join('');
           }
@@ -1096,17 +1102,17 @@
     function triggerEdgeDustExplosion() {
       dustParticles = [];
       var cardEl = document.getElementById('rankCard');
-      var rect = cardEl.getBoundingClientRect(); 
+      var rect = cardEl.getBoundingClientRect();
       var colors = ['#ffd700', '#ff0033', '#ff4500', '#ffffff', '#ff2a55'];
 
       var perimeterPoints = [];
       var steps = 15;
-      
+
       for (var i = 0; i <= steps; i++) {
-        perimeterPoints.push({x: rect.left + (rect.width / steps) * i, y: rect.top}); 
-        perimeterPoints.push({x: rect.left + (rect.width / steps) * i, y: rect.bottom}); 
-        perimeterPoints.push({x: rect.left, y: rect.top + (rect.height / steps) * i}); 
-        perimeterPoints.push({x: rect.right, y: rect.top + (rect.height / steps) * i}); 
+        perimeterPoints.push({x: rect.left + (rect.width / steps) * i, y: rect.top});
+        perimeterPoints.push({x: rect.left + (rect.width / steps) * i, y: rect.bottom});
+        perimeterPoints.push({x: rect.left, y: rect.top + (rect.height / steps) * i});
+        perimeterPoints.push({x: rect.right, y: rect.top + (rect.height / steps) * i});
       }
 
       perimeterPoints.forEach(pt => {
@@ -1120,7 +1126,7 @@
           size: Math.random() * 3.5 + 1,
           color: colors[Math.floor(Math.random() * colors.length)],
           alpha: 1,
-          decay: Math.random() * 0.012 + 0.006 
+          decay: Math.random() * 0.012 + 0.006
         });
       });
 
@@ -1136,9 +1142,9 @@
         var p = dustParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.94; 
+        p.vx *= 0.94;
         p.vy *= 0.94;
-        p.alpha -= p.decay; 
+        p.alpha -= p.decay;
 
         if (p.alpha <= 0) {
           dustParticles.splice(i, 1);
@@ -1238,7 +1244,7 @@
 
       ctx.fillStyle = '#7c7599';
       ctx.font = '20px monospace';
-      
+
       ctx.textAlign = 'left';
       ctx.fillText('BEYOND THE VOID', 80, 595);
 
@@ -1297,7 +1303,7 @@
         var rect = sparkPoint.getBoundingClientRect();
         triggerStoneFrictionBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
       }
-      if (isOpen) { card.classList.remove('open'); content.style.display = 'none'; } 
+      if (isOpen) { card.classList.remove('open'); content.style.display = 'none'; }
       else { card.classList.add('open'); content.style.display = 'block'; }
     }
 
@@ -1326,13 +1332,13 @@
               var isRead = isAuthorized || (user.readItems && user.readItems.includes(epId));
               var showDot = isLatestEp && !isRead;
               var dotHtml = showDot ? '<span class="new-dot" id="dot-' + epId + '"></span>' : '';
-              
+
               return `
                 <div style="border-bottom: 1px solid #14131f;">
                   <div class="folder-item" onclick="changeVideo('${ep.youtube_id}', '${epId}')">
-                    <span>▶ ${ep.title} ${dotHtml}</span>
+                    <span>▶ ${escapeHtml(ep.title)} ${dotHtml}</span>
                     <div style="display: flex; gap: 10px; align-items: center;">
-                      <span style="font-size: 0.8rem; color: #888;">${ep.duration}</span>
+                      <span style="font-size: 0.8rem; color: #888;">${escapeHtml(ep.duration)}</span>
                       <button onclick="event.stopPropagation(); toggleInteractionPanel('panel-${epId}', '${epId}')" style="background: #181726; border: 1px solid #28283d; color: #ff0033; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer;">💬 Engage</button>
                     </div>
                   </div>
@@ -1358,7 +1364,7 @@
               <button class="btv-folder-header" onclick="toggleBtvFolder('season-card-${idx}', 'season-content-${idx}', event)">
                 <div class="folder-title-left">
                   <div class="portal-sigil-icon">${ARTHOS_GATEWAY_SVG}</div>
-                  <div class="folder-title-text">${s.season_title} ${seasonDotHtml}</div>
+                  <div class="folder-title-text">${escapeHtml(s.season_title)} ${seasonDotHtml}</div>
                 </div>
                 <div class="folder-chevron">▼</div>
               </button>
@@ -1368,36 +1374,44 @@
         });
       }
 
-      // بناء فصول الويبتون + إضافة البارت 9: PRIMORDIA تلقائياً إن لم يكن مضافاً
+      // بناء فصول الويبتون + ضمان وجود بارت 9 وبارت 10 تحت Arthos
       var webtoonContainer = document.getElementById('webtoon-container');
       webtoonContainer.innerHTML = '';
       var arcsList = (data.webtoon_arcs && Array.isArray(data.webtoon_arcs)) ? JSON.parse(JSON.stringify(data.webtoon_arcs)) : [];
 
       var primordiaUrl = "https://www.webtoons.com/en/canvas/beyond-the-void-arthos/primordia/viewer?title_no=1167067&episode_no=9";
-      var hasPrimordia = arcsList.some(function(arc) {
-        return arc.chapters && arc.chapters.some(function(ch) {
-          return ch.url === primordiaUrl || (ch.title && ch.title.toUpperCase().includes("PRIMORDIA"));
-        });
+      var part10Url = "https://www.webtoons.com/en/canvas/beyond-the-void-arthos/a-hero-in-chains-a-chosen-in-glass/viewer?title_no=1167067&episode_no=10";
+
+      var arthosIdx = arcsList.findIndex(function(arc) {
+        return arc.arc_title && arc.arc_title.toUpperCase().includes("ARTHOS");
       });
 
+      if (arthosIdx === -1) {
+        arcsList.push({ arc_title: "Arc 3: Arthos", chapters: [] });
+        arthosIdx = arcsList.length - 1;
+      }
+      if (!arcsList[arthosIdx].chapters) arcsList[arthosIdx].chapters = [];
+
+      var hasPrimordia = arcsList[arthosIdx].chapters.some(function(ch) {
+        return ch.url === primordiaUrl || (ch.title && ch.title.toUpperCase().includes("PRIMORDIA"));
+      });
       if (!hasPrimordia) {
-        var arthosIdx = arcsList.findIndex(function(arc) {
-          return arc.arc_title && arc.arc_title.toUpperCase().includes("ARTHOS");
-        });
-        var primordiaChapter = {
-          chapter_num: "Part 9",
+        arcsList[arthosIdx].chapters.push({
+          chapter_num: "Ch. 09",
           title: "PRIMORDIA",
           url: primordiaUrl
-        };
-        if (arthosIdx !== -1) {
-          if (!arcsList[arthosIdx].chapters) arcsList[arthosIdx].chapters = [];
-          arcsList[arthosIdx].chapters.push(primordiaChapter);
-        } else {
-          arcsList.push({
-            arc_title: "ARTHOS",
-            chapters: [primordiaChapter]
-          });
-        }
+        });
+      }
+
+      var hasPart10 = arcsList[arthosIdx].chapters.some(function(ch) {
+        return ch.url === part10Url || (ch.title && ch.title.toUpperCase().includes("A HERO IN CHAINS"));
+      });
+      if (!hasPart10) {
+        arcsList[arthosIdx].chapters.push({
+          chapter_num: "Ch. 10",
+          title: "A Hero in Chains, A Chosen in Glass",
+          url: part10Url
+        });
       }
 
       if (arcsList.length > 0) {
@@ -1419,8 +1433,8 @@
               return `
                 <div style="border-bottom: 1px solid #14131f;">
                   <div class="folder-item">
-                    <a href="${ch.url}" target="_blank" onclick="markAsRead('${chId}', 5)" style="color: inherit; text-decoration: none; flex: 1; display: flex; justify-content: space-between; align-items: center;">
-                      <span>📖 ${ch.chapter_num}: ${ch.title} ${dotHtml}</span>
+                    <a href="${escapeHtml(ch.url)}" target="_blank" onclick="markAsRead('${chId}', 5)" style="color: inherit; text-decoration: none; flex: 1; display: flex; justify-content: space-between; align-items: center;">
+                      <span>📖 ${escapeHtml(ch.chapter_num)}: ${escapeHtml(ch.title)} ${dotHtml}</span>
                       <span style="font-size: 0.8rem; color: #ff0033;">Read ↗</span>
                     </a>
                     <button onclick="toggleInteractionPanel('panel-${chId}', '${chId}')" style="background: #181726; border: 1px solid #28283d; color: #ff0033; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; margin-left: 10px;">💬 Engage</button>
@@ -1447,7 +1461,7 @@
               <button class="btv-folder-header" onclick="toggleBtvFolder('arc-card-${idx}', 'arc-content-${idx}', event)">
                 <div class="folder-title-left">
                   <div class="portal-sigil-icon">${ARTHOS_GATEWAY_SVG}</div>
-                  <div class="folder-title-text">${arc.arc_title} ${arcDotHtml}</div>
+                  <div class="folder-title-text">${escapeHtml(arc.arc_title)} ${arcDotHtml}</div>
                 </div>
                 <div class="folder-chevron">▼</div>
               </button>
